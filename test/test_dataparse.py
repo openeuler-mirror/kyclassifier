@@ -14,8 +14,9 @@
 """
 
 import unittest
+from types import SimpleNamespace
 
-from src.utils.dataparse import ISODataParse, RepoDataParse, LocalInstalledDataParse
+from src.utils.dataparse import ISODataParse, RepoDataParse, LocalInstalledDataParse, RpmInfo
 from src.utils.repocheck import RepoCheck
 
 
@@ -225,5 +226,21 @@ class TestDataParse(unittest.TestCase):
         result = LocalInstalledDataParse._list2dict(input_list, 'srcrpm')
         self.assertDictEqual(result,expect_dict,"_list2dict test failed!")
 
+     def test_rpminfo_defaults_missing_group(self):
+            pkg = SimpleNamespace(
+                name='demo',
+                arch='x86_64',
+                version='1.0',
+                epoch='0',
+                release='1',
+            )
+ 	         result = RpmInfo(pkg).as_dict()
+            self.assertEqual(result['summary'], "", "RpmInfo should default missing summary to an empty string")
+            self.assertEqual(result['description'], "", "RpmInfo should default missing description to an empty string")
+            self.assertEqual(result['url'], "", "RpmInfo should default missing url to an empty string")
+            self.assertEqual(result['rpm_license'], "", "RpmInfo should default missing license to an empty string")
+            self.assertEqual(result['rpm_group'], "", "RpmInfo should default missing group to empty string")
+            self.assertEqual(result['rpm_files'], [], "RpmInfo should default missing files to an empty list")
+ 	 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -78,6 +78,11 @@ class TestRepoCheck(unittest.TestCase):
         result = self.repo_check._create_repofile(repos_l)
         self.assertIn(result, [True, False], "_create_repofile test failed!")
 
+    def test_create_repofile_rejects_missing_keys(self):
+        repos_l = [{"baseurl": "http://url/path/updates/arch"}]
+        with mock.patch('builtins.open', mock.mock_open()):
+            result = self.repo_check._create_repofile(repos_l)
+        self.assertFalse(result, "_create_repofile should reject missing repo_id")
 
     def test_move_repofiles(self):
         """Test static method move_repofiles(src,dst)

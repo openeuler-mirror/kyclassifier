@@ -29,14 +29,14 @@ class RpmInfo():
         self.version = obj.version
         self.epoch = obj.epoch
         self.release = obj.release
-        self.summary = obj.summary
-        self.description = obj.description
-        self.url = obj.url
-        self.rpm_license = obj.license
+        self.summary = obj.summary if hasattr(obj, 'summary') else ""
+        self.description = obj.description if hasattr(obj, 'description') else ""
+        self.url = obj.url if hasattr(obj, 'url') else ""
+        self.rpm_license = obj.license if hasattr(obj, 'license') else ""
         self.rpm_vendor = obj.vendor if hasattr(obj,'vendor') else ""
-        self.rpm_group = obj.group
+        self.rpm_group = obj.group if hasattr(obj, 'group') else ""
         self.rpm_sourcerpm = obj.sourcerpm if hasattr(obj, 'sourcerpm') else ""
-        self.rpm_files = obj.files
+        self.rpm_files = obj.files if hasattr(obj, 'files') else []
 
     def as_dict(self):
         """类属性字段转换为字典
