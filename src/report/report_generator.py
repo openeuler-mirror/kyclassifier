@@ -61,13 +61,13 @@ class ReportGenerator(object):
         return format_category
 
     def _format_report_data(self):
-        with open(self.category_path, 'r') as f:
+        with open(self.category_path, 'r', encoding='utf-8') as f:
             category_data = json.load(f)
 
-        with open(self.id_path, 'r') as f:
+        with open(self.id_path, 'r', encoding='utf-8') as f:
             id_data = json.load(f)
 
-        with open(self.base_path, 'r') as f:
+        with open(self.base_path, 'r', encoding='utf-8') as f:
             base_data = json.load(f)
 
         out_pie_data = {1:0, 2:0, 3:0, 4:0}
