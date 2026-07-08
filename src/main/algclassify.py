@@ -154,7 +154,7 @@ class AlgClassify(object):
         res = { p:[] for p in pkgnames}
         dict_l = [d for d in args] if args else []
         for p in pkgnames:
-            category_l = [d.get(p,[]) for d in dict_l]
+            category_l = [d.get(p, []) if isinstance(d.get(p, []), list) else [d.get(p, [])] for d in dict_l]
             category = list(chain.from_iterable(category_l))
             res[p] = copy.deepcopy(category)
 

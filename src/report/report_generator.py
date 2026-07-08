@@ -99,7 +99,7 @@ class ReportGenerator(object):
         for name, value in pie_data.items():
             format_sum_data = format_sum_data + value
             format_pie_data.append({
-                "name":CATEGORY_NAME[name],
+                "name":CATEGORY_NAME.get(name, str(name)),
                 "value":value
             })
         for name,value in category_data.items():

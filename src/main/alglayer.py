@@ -160,7 +160,7 @@ class AlgLayer(object):
                     if p_deps_set & set(copy.copy(id2pkgs_dict[id])):
                         tmp_dict[id] += list(p_deps_set)
                         tmp_dict[id].append(p)
-                        unfilter_pkg_list = list(set(unfilter_pkg_list) - p_deps_set -set(p)) 
+                        unfilter_pkg_list = list(set(unfilter_pkg_list) - p_deps_set - {p}) 
                         break
             out_num = len(unfilter_pkg_list)
             condition = bool(in_num - out_num)

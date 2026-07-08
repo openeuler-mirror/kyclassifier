@@ -60,10 +60,8 @@ def get_localos_data():
                         release_info[key] = value.strip('"')
         except FileNotFoundError as e:
             raise FileNotFoundError(e)
-        os_info = release_info["PRETTY_NAME"]
+        os_info = release_info.get("PRETTY_NAME", "linux")
     kernel_info = platform.uname()
-    if not isinstance(os_info,str):
-        os_info = 'linux'
     if not isinstance(kernel_info,str):
         kernel_info = 'unknown'
     os_data = {
