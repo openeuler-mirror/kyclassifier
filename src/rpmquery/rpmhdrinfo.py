@@ -30,8 +30,13 @@ class RpmHdrInfo():
         self.url = rpmhdr['url']
 
     def __repr__(self):
-        return "<RpmHdrInfo({self.name}-{self.version}-{self.release}.{self.arch})>"
+        return f"<RpmHdrInfo({self.name}-{self.version}-{self.release}.{self.arch})>"
 
+    def _get_header_value(self, key, default):
+        if hasattr(self.rpmhdr, key):
+            return self.rpmhdr[key]
+        return default
+                
     def as_dict(self):
         """类属性字段转换为字典
 
@@ -61,9 +66,7 @@ class RpmHdrInfo():
         Returns:
             str: epoch对应的值或空值
         """
-        if hasattr(self.rpmhdr, "epoch"):
-            return self.rpmhdr["epoch"]
-        return None
+        return self._get_header_value("epoch", None)
 
     @property
     def vendor(self):
@@ -72,9 +75,7 @@ class RpmHdrInfo():
         Returns:
             str: vendor对应的值或空值
         """
-        if hasattr(self.rpmhdr, "vendor"):
-            return self.rpmhdr["vendor"]
-        return None
+        return self._get_header_value("vendor", "")
 
     @property
     def group(self):
@@ -83,9 +84,7 @@ class RpmHdrInfo():
         Returns:
             str: group对应的值或空值
         """
-        if hasattr(self.rpmhdr, "group"):
-            return self.rpmhdr["group"]
-        return ""
+        return self._get_header_value("vendor", None)
     
     @property
     def rpm_sourcerpm(self):
@@ -94,9 +93,7 @@ class RpmHdrInfo():
         Returns:
             str: sourcerpm对应的值或空值
         """
-        if hasattr(self.rpmhdr, "sourcerpm"):
-            return self.rpmhdr["sourcerpm"]
-        return ""
+        return self._get_header_value("sourcerpm", "")
 
     @property
     def requires(self):
@@ -105,6 +102,4 @@ class RpmHdrInfo():
         Returns:
             str: requires对应的值或空值
         """
-        if hasattr(self.rpmhdr, "requires"):
-            return self.rpmhdr["requires"]
-        return []
+        return self._get_header_value("requires", [])
