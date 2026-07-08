@@ -78,6 +78,8 @@ class RepoCheck(object):
             src (str)
             dst (str)
         """
+        if not os.path.isdir(src):
+            return
         repo_files = [f for f in os.listdir(src) if f.endswith('.repo')]
         for repo_file in repo_files:
             src_path = os.path.join(src, repo_file)
@@ -112,7 +114,7 @@ class RepoCheck(object):
         repo_dir = '/etc/yum.repos.d'
         backup_dir = '/etc/yum.repos.d/check_bak'
         if not os.path.exists(backup_dir):
-            os.makedirs(backup_dir)
+            os.makedirs(backup_dir, exist_ok=True)
         cls.move_repofiles(repo_dir,backup_dir)
         repos_l = cls._load_data()
         if not cls._create_repofile(repos_l):
@@ -121,8 +123,10 @@ class RepoCheck(object):
             shutil.rmtree(backup_dir)
             return False
         try:
-            cmd = 'dnf clean all 1>/dev/null 2>&1 && dnf makecache --setopt=retries=1 1>/dev/null 2>&1'
-            res = subprocess.call(cmd, shell=True)
+            with open(os.devnull, 'w') as devnull:
+                res = subprocess.call(['dnf', 'clean', 'all'], stdout=devnull, stderr=subprocess.STDOUT)
+                if res == 0:
+                    res = subprocess.call(['dnf', 'makecache', '--setopt=retries=1'], stdout=devnull, stderr=subprocess.STDOUT)
         except:
             return False
         finally:
