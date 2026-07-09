@@ -74,6 +74,8 @@ class ReportGenerator(object):
         out_category_data = {}
         out_id_data = []
         for name, id in id_data.items():
+            if id not in out_pie_data:
+                continue
             out_pie_data[id] += 1
             category_list = category_data.get(name,[])
 

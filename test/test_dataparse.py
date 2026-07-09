@@ -15,6 +15,7 @@
 
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from src.utils.dataparse import ISODataParse, RepoDataParse, LocalInstalledDataParse, RpmInfo
 from src.utils.repocheck import RepoCheck
@@ -155,6 +156,44 @@ class TestDataParse(unittest.TestCase):
         key = 'pkgname'
         result = RepoDataParse._list2dict(dict_list,key)
         self.assertIsInstance(result,dict,"_list2dict test failed!")
+
+    def test_repo_get_pkgname_set_skips_invalid_repo_records(self):
+        added = []
+
+        class FakeQuery:
+            def available(self):
+                return []
+
+        class FakeSack:
+            def query(self):
+                return FakeQuery()
+
+        class FakeRepos:
+            def add_new_repo(self, repo_id, conf, baseurl=None, sslverify=0):
+                added.append((repo_id, baseurl))
+
+        class FakeBase:
+            def __init__(self):
+                self.conf = object()
+                self.repos = FakeRepos()
+                self.sack = FakeSack()
+            def __enter__(self):
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return False
+            def fill_sack(self, load_system_repo=False):
+                return None
+
+        repos = [
+            {'repo_id': 'valid', 'baseurl': 'http://example.com'},
+            {'repo_id': 'missing-url'},
+            {'baseurl': 'http://missing-id'},
+        ]
+        with mock.patch.object(RepoDataParse, '_load_data', return_value=repos), \
+            mock.patch('src.utils.dataparse.dnf.Base', FakeBase):
+            result = RepoDataParse.get_pkgname_set()
+        self.assertEqual(result, set(), "get_pkgname_set should still return a set")
+        self.assertEqual(added, [('valid', ['http://example.com'])], "Only valid repo records should be added")
 
     def test_local_get_pkgname_set(self):
         """

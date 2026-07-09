@@ -35,6 +35,8 @@ class AlgLayer(object):
             res (dict): 初始化分分层字典
         """
         res = {}
+        if not init_f:
+            return res
         with open(init_f,'r',encoding='utf-8') as f:
             tmp = json.load(f)
         for k,v in tmp.items():
@@ -73,6 +75,8 @@ class AlgLayer(object):
         """
         res_dict = {k:[] for k in range(1,5)}
         for k,v in id2pkgs_dict.items():
+            if k not in res_dict:
+                continue
             res_dict[k] = list(set(v) & set(all_pkgs_set))
         return res_dict
 

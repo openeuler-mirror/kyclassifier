@@ -15,6 +15,7 @@
 
 import unittest
 import os
+ from unittest import mock
 
 from src.utils.depparse import ISODepParse,RepoDepParse
 from src.utils.repocheck import RepoCheck
@@ -138,6 +139,61 @@ class TestDepParse(unittest.TestCase):
         result = self.repo_depparse._get_repo_pkg_deps()
         self.assertIsInstance(result,dict,"repo_depparse._get_repo_pkg_deps test failed!")
 
+    def test_repo_get_repo_pkg_deps_skips_invalid_repo_records(self):
+        added = []
+
+        class FakeFilter:
+            def __iter__(self):
+                return iter([])
+
+        class FakeAvailable:
+            def __iter__(self):
+                return iter([])
+
+        class FakeQuery:
+            def available(self):
+                return FakeAvailable()
+            def filter(self, provides=None):
+                return FakeFilter()
+
+        class FakeSack:
+            def query(self):
+                return FakeQuery()
+
+        class FakeRepo:
+            def __init__(self, repo_id):
+                self.id = repo_id
+                self.baseurl = ['http://example.com']
+
+        class FakeRepos:
+            def add_new_repo(self, repo_id, conf, baseurl=None, sslverify=0):
+                added.append((repo_id, baseurl))
+            def iter_enabled(self):
+                return [FakeRepo('valid')]
+
+        class FakeBase:
+            def __init__(self):
+                self.conf = object()
+                self.repos = FakeRepos()
+                self.sack = FakeSack()
+            def __enter__(self):
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return False
+            def fill_sack(self, load_system_repo=False):
+                return None
+
+        repos = [
+            {'repo_id': 'valid', 'baseurl': 'http://example.com'},
+            {'repo_id': 'missing-url'},
+            {'baseurl': 'http://missing-id'},
+        ]
+        parser = RepoDepParse.__new__(RepoDepParse)
+        with mock.patch.object(RepoDepParse, '_load_data', return_value=repos), \
+            mock.patch('src.utils.depparse.dnf.Base', FakeBase):
+            result = parser._get_repo_pkg_deps()
+        self.assertEqual(result, {}, "_get_repo_pkg_deps should still return a dict")
+        self.assertEqual(added, [('valid', ['http://example.com'])], "Only valid repo records should be added")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
