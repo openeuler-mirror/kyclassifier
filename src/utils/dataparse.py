@@ -202,10 +202,14 @@ class RepoDataParse(DataParse):
         with dnf.Base() as base:
             conf = base.conf
             for r in repos:
+                repo_id = r.get('repo_id')
+                baseurl = r.get('baseurl')
+                if not repo_id or not baseurl:
+                    continue
                 base.repos.add_new_repo(
-                    r.get('repo_id'),
+                    repo_id,
                     conf,
-                    baseurl = [r.get('baseurl')],
+                    baseurl = [baseurl],
                     sslverify=0,
                 )
             base.fill_sack(load_system_repo=False)
@@ -229,10 +233,14 @@ class RepoDataParse(DataParse):
         with dnf.Base() as base:
             conf = base.conf
             for r in repos:
+                repo_id = r.get('repo_id')
+                baseurl = r.get('baseurl')
+                if not repo_id or not baseurl:
+                    continue
                 base.repos.add_new_repo(
-                    r.get('repo_id'),
+                    repo_id,
                     conf,
-                    baseurl = [r.get('baseurl')],
+                    baseurl = [baseurl],
                     sslverify=0,
                 )
             base.fill_sack(load_system_repo=False)
