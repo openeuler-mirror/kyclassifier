@@ -44,6 +44,7 @@ class RpmQuery(object):
         """
         # Rpmcheck 
         ts = rpm.TransactionSet("/",rpm._RPMVSF_NOSIGNATURES)
-        hdr = ts._f2hdr(rpmpath)
-        rpminfo = RpmHdrInfo(hdr)
-        return rpminfo
+        with open(rpmpath, 'rb') as f:
+            hdr = ts.hdrFromFdno(f.fileno())
+            rpminfo = RpmHdrInfo(hdr)
+            return rpminfo
