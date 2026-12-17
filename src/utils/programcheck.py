@@ -8,7 +8,7 @@ def find_processes_with_cmdline_keyword(keyword):
 
     for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
         try:
-            cmdline = proc.info['cmdline']
+            cmdline = proc.info['cmdline'] or []
             if keyword in ' '.join(cmdline).lower() and proc.info['pid'] != os.getpid():
                 logger.error("Another kyclassifier process is running, the pid = %s " %proc.info['pid'])
                 sys.exit(-1)

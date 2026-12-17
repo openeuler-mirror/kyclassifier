@@ -33,7 +33,8 @@ class LOGGER():
         custom_logger.setLevel(logging.DEBUG)
 
         # Create file handler with RotatingFileHandler
-        f_handler = RotatingFileHandler(log_file)
+        f_handler = RotatingFileHandler(log_file, maxBytes=10 * 1024 * 1024,
+                                        backupCount=5, encoding='utf-8')
         f_handler.setLevel(logging.DEBUG)
 
         # Create formatter and add it to handlers
