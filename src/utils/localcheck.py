@@ -21,6 +21,17 @@ class LocalCheck(object):
         本地系统检查
     """
 
+    @staticmethod
+    def _same_pkg(pkg_a, pkg_b):
+        """
+            判断两个hawkey包是否为同一个包(按NEVRA五字段比较)
+        Returns:
+            True:两个包是同一个包
+            False:两个包不是同一个包
+        """
+        return (pkg_a.name, pkg_a.epoch, pkg_a.version, pkg_a.release, pkg_a.arch) == \
+                (pkg_b.name, pkg_b.epoch, pkg_b.version, pkg_b.release, pkg_b.arch)
+
     @classmethod
     def check_pkgsmissreq(cls):
         """
@@ -63,10 +74,14 @@ class LocalCheck(object):
             p_name = p.name
             all_pkgs_dict[p_name] = []
             for conflict in p.conflicts:
-                provider_query = hawkey.Query(sack).filter(provides=str(conflict))
-                if provider_query:
-                    for c in provider_query:
-                        all_pkgs_dict[p_name].append(c.name)
+                conflict_str = str(conflict)
+                if conflict_str.startswith('rpmlib'):
+                    continue
+                provider_query = hawkey.Query(sack).filter(provides=conflict_str)
+                # 剔除被检查的包自身
+                others = [pkg for pkg in provider_query if not cls._same_pkg(pkg, p)]
+                if others:
+                    all_pkgs_dict[p_name].extend(pkg.name for pkg in others)
 
         for k, v in all_pkgs_dict.items():
             if v:
