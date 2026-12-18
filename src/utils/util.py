@@ -95,14 +95,19 @@ class ISOUtils(object):
                     file = child.file_identifier().decode()
                     path = os.path.join(iso_path_dir, file)
 
-                    save_file = child.rock_ridge.name().decode()
+                    rr = child.rock_ridge
+                    name = rr.name() if rr is not None else child.file_identifier()
+                    save_file = name.decode('utf-8', errors = 'replace')
                     with open(os.path.join(repodata_dir, save_file), 'wb') as f:
                         iso.get_file_from_iso_fp(f, iso_path=path)
 
         except pycdlib.pycdlibexception.PyCdlibException as e:
             pass
         finally:
-            iso.close()
+            try:
+                iso.close()
+            except pycdlib.pycdlibexception.PyCdlibException:
+                pass
 
     @staticmethod
     def get_repo_from_dir(repodata_dir=BaseConfig.ISO_REPODATA_DIR):

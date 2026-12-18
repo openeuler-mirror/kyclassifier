@@ -44,16 +44,17 @@ class IsoCheck(object):
             return False
         iso = pycdlib.PyCdlib()
         try:
-            check_result = False
             iso.open(self.path)
             entry = iso.get_entry(iso_path='/repodata')
-            if entry.is_dir():
-                check_result = True
-            iso.close()
-            return check_result
+            return entry.is_dir()
         except (ISOCheckError, pycdlib.pycdlibexception.PyCdlibException, struct.error) as e:
             print("Error checking ISO: {}".format(str(e)))
             return False
+        finally:
+            try:
+                iso.close()
+            except pycdlib.pycdlibexception.PyCdlibException:
+                pass
         
     @classmethod
     def check(cls,iso_path):
