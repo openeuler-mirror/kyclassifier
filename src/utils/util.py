@@ -61,7 +61,7 @@ def get_localos_data():
         except FileNotFoundError as e:
             raise FileNotFoundError(e)
         os_info = release_info.get("PRETTY_NAME", "linux")
-    kernel_info = platform.uname()
+    kernel_info = platform.release()
     if not isinstance(kernel_info,str):
         kernel_info = 'unknown'
     os_data = {
