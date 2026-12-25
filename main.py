@@ -32,6 +32,7 @@ from src.main.algclassify import AlgClassify
 from src.log.logger import logger, LOGGER
 from src.report.report_generator import ReportGenerator
 from src.rpmquery.querylayeriniso import QueryLayerInIso
+from src.rpmquery.querylayerinrepo import QueryLayerInRepo
 from src.rpmquery.querylayerinlocal import QueryLayerInLocal
 
 class kyClassifier(object):
@@ -103,6 +104,7 @@ if __name__ == '__main__':
                '                   -local\n',
                '                   -console_log\n',
                '                   -q_rpminiso  RPM_FILE_PATH ISO_FILE_PATH\n',
+               '                   -q_rpminrepo  RPM_FILE_PATH\n',
                '                   -q_rpminlocal  RPM_FILE_PATH']
 
     str_usage = 'kyclassifier ' + ' '.join(options)
@@ -112,6 +114,7 @@ if __name__ == '__main__':
     parser.add_argument('-local', action = 'store_true', help='Whether to analyze local installed packages.')
     parser.add_argument('-console_log', action = 'store_true', default = True, help='Output log to console.')
     parser.add_argument('-q_rpminiso', type=str, nargs=2, help='Query input rpm layer in iso.')
+    parser.add_argument('-q_rpminrepo', type=str, nargs=1, help='Query input rpm layer in repo.')
     parser.add_argument('-q_rpminlocal', type=str, nargs=1, help='Query input rpm layer in local.')
     args = parser.parse_args()
 
@@ -133,7 +136,7 @@ if __name__ == '__main__':
     if args.repo:
         if not RepoCheck.check():
             sys.exit(1)
-        kyClassifier.process_repo()   
+        kyClassifier.process_repo()
     if args.local:
         if not LocalCheck.check():
             sys.exit(1)
@@ -144,6 +147,12 @@ if __name__ == '__main__':
             logger.error("Check error,skipped query rpm layer in iso.")
         else:
             logger.info("Rpm layer in iso is {}".format(layer))
+    if args.q_rpminrepo:
+        layer = QueryLayerInRepo.run(args.q_rpminrepo)
+        if layer < 0:
+            logger.error("Check error,skipped query rpm layer in repo.")
+        else:
+            logger.info("Rpm layer in repo is {}".format(layer))
     if args.q_rpminlocal:
         layer = QueryLayerInLocal.run(args.q_rpminlocal)
         if layer < 0:
