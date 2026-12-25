@@ -48,11 +48,13 @@ class QueryLayerInRepo(RpmQuery):
         """
         layers = []
         rpmdeps = self._get_rpmdeps()
+        if rpmdeps is None:
+            return -1
         repopkgs_layer = self._get_repopkgs_layer()
         for p in rpmdeps:
             l = repopkgs_layer.get(p,0)
             layers.append(l)
-        return max(layers)
+        return max(layers) if layers else -1
 
     def _get_rpmdeps(self):
         """获取rpm包在repo中的南向依赖包
@@ -74,8 +76,8 @@ class QueryLayerInRepo(RpmQuery):
             with open(BaseConfig.REPODATA, 'r') as f:
                 repos = json.load(f)
         except Exception as e:
-            print("Failed to read or parse the file:{}".format(e))
-            return []
+            logger.error("Failed to read or parse the file:{}".format(e))
+            return None
         try:
             with dnf.Base() as base:
                 conf = base.conf
@@ -99,8 +101,8 @@ class QueryLayerInRepo(RpmQuery):
                 q = base.sack.query()
                 req_objs = q.filter(**args)
         except Exception as e:
-            print("Failed to query from repo:{}".format(e))
-            return []
+            logger.error("Failed to query from repo:{}".format(e))
+            return None
         return req_objs
 
     
