@@ -91,17 +91,18 @@ class AlgLayer(object):
         Returns:
             id2pkgs_dict: 输出分层字典
         """
+        for id,p_list in copy.deepcopy(id2pkgs_dict).items():
+            for p in p_list:
+                p_deps = dep_obj.get_pkg_all_deps(p)
+                id2pkgs_dict[id] += p_deps
+            id2pkgs_dict[id] = list(set(id2pkgs_dict[id]))
+
         dep_by_dict = dep_obj.dep_by_dict
         if add_no_depby_pkgs:
             for k,v in dep_by_dict.items():
                 if not v:
                     id2pkgs_dict[4].append(k)
-        else:
-            for id,p_list in copy.deepcopy(id2pkgs_dict).items():
-                for p in p_list:
-                    p_deps = dep_obj.get_pkg_all_deps(p)
-                    id2pkgs_dict[id] += p_deps
-                id2pkgs_dict[id] = list(set(id2pkgs_dict[id]))
+
         return id2pkgs_dict
 
     def filter_duplicates(self, id2pkgs_dict):
